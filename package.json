@@ -1,0 +1,16 @@
+{
+  "name": "openchat",
+  "version": "0.1.0-beta",
+  "description": "Open source AI chat platform — DeepSeek V3, DeepSeek R1, Llama 3.3, Qwen 2.5, Mistral and more. Zero dependencies.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "keywords": ["ai", "chat", "deepseek", "llama", "open-source", "openrouter", "ollama"],
+  "license": "MIT"
+}

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenChat — Open Source AI</title>
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💬</text></svg>" />
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- ── Sidebar ──────────────────────────────────────────────────────── -->
+  <aside class="sidebar" id="sidebar">
+
+    <div class="sidebar-header">
+      <div class="logo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="logo-icon"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span class="logo-name">OpenChat</span>
+        <span class="badge badge-beta">BETA</span>
+      </div>
+    </div>
+
+    <div class="sidebar-actions">
+      <button class="btn-new-chat" id="btn-new-chat" onclick="app.newChat()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New Chat
+      </button>
+    </div>
+
+    <div class="conversations-list" id="conversations-list">
+      <div class="conversations-empty" id="conversations-empty">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:.3;margin-bottom:8px"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>No conversations yet</span>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <button class="btn-settings" onclick="app.openSettings()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M19.07 19.07l-1.41-1.41M4.93 19.07l1.41-1.41M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>
+        Settings
+      </button>
+    </div>
+
+  </aside><!-- /.sidebar -->
+
+  <!-- ── Main Content ─────────────────────────────────────────────────── -->
+  <main class="main" id="main">
+
+    <!-- Home View -->
+    <div class="view" id="home-view">
+      <div class="home-scroll">
+        <div class="hero">
+          <div class="hero-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <h1 class="hero-title">OpenChat</h1>
+          <p class="hero-sub">Chat with the world's best open-source AI models.<br>No limits. 100% free. Completely private.</p>
+        </div>
+
+        <div class="models-section">
+          <h2 class="section-label">Choose a model to start</h2>
+          <div class="model-grid" id="model-grid">
+            <!-- populated by app.js -->
+          </div>
+
+          <div class="ollama-note">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            <span>
+              <strong>Running locally?</strong>
+              Install <a href="https://ollama.com" target="_blank">Ollama</a> and configure its URL in Settings for fully unlimited, private local inference.
+            </span>
+          </div>
+        </div>
+      </div>
+    </div><!-- /#home-view -->
+
+    <!-- Chat View -->
+    <div class="view" id="chat-view" style="display:none">
+
+      <!-- Chat top bar -->
+      <div class="chat-header">
+        <div class="model-selector-wrapper" id="model-selector-wrapper">
+          <button class="model-selector-btn" id="model-selector-btn" onclick="app.toggleModelDropdown(event)">
+            <span id="model-selector-icon" class="model-icon">⚡</span>
+            <span id="model-selector-name">Select model</span>
+            <span id="model-selector-badge" class="badge" style="display:none"></span>
+            <svg class="chevron" id="model-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+        </div>
+        <div class="chat-header-right">
+          <span class="ctx-info" id="ctx-info"></span>
+        </div>
+      </div>
+
+      <!-- Model dropdown (positioned absolutely) -->
+      <div class="model-dropdown" id="model-dropdown" style="display:none">
+        <div id="model-dropdown-content">
+          <!-- populated by app.js -->
+        </div>
+      </div>
+
+      <!-- Messages -->
+      <div class="messages-container" id="messages-container">
+        <!-- Empty state -->
+        <div class="chat-empty" id="chat-empty">
+          <div class="chat-empty-icon" id="chat-empty-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <p class="chat-empty-title" id="chat-empty-title">Start chatting</p>
+          <p class="chat-empty-desc" id="chat-empty-desc">No messages yet. Type below to begin.</p>
+          <div class="prompt-suggestions" id="prompt-suggestions">
+            <!-- populated by app.js -->
+          </div>
+        </div>
+        <!-- Messages appear here -->
+        <div id="messages-list"></div>
+        <!-- Scroll anchor -->
+        <div id="scroll-anchor"></div>
+      </div>
+
+      <!-- Error bar -->
+      <div class="error-bar" id="error-bar" style="display:none">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span id="error-msg"></span>
+        <button onclick="app.clearError()" class="error-close">✕</button>
+      </div>
+
+      <!-- Input area -->
+      <div class="input-area">
+        <div class="input-wrapper">
+          <textarea
+            id="message-input"
+            class="message-input"
+            placeholder="Message the AI… (Enter to send, Shift+Enter for newline)"
+            rows="1"
+            onkeydown="app.handleKeyDown(event)"
+            oninput="app.autoResize(this)"
+          ></textarea>
+          <div class="input-controls">
+            <button class="btn-send" id="btn-send" onclick="app.sendMessage()" title="Send (Enter)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+            <button class="btn-stop" id="btn-stop" onclick="app.stopStreaming()" title="Stop" style="display:none">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+            </button>
+          </div>
+        </div>
+        <p class="input-hint" id="input-hint">Using <span id="provider-name">AI</span> · Open source models · Responses may be inaccurate</p>
+      </div>
+
+    </div><!-- /#chat-view -->
+
+  </main><!-- /.main -->
+
+</div><!-- /#app -->
+
+<!-- ── Settings Modal ─────────────────────────────────────────────────── -->
+<div class="modal-overlay" id="settings-overlay" onclick="app.closeSettingsIfOutside(event)" style="display:none">
+  <div class="modal" id="settings-modal">
+
+    <div class="modal-header">
+      <h2>Settings</h2>
+      <button class="modal-close" onclick="app.closeSettings()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="modal-body">
+
+      <!-- API Key -->
+      <div class="setting-group">
+        <label class="setting-label">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+          OpenRouter API Key
+        </label>
+        <p class="setting-hint">
+          Required for cloud models (DeepSeek, Llama, etc.).
+          <a href="https://openrouter.ai/keys" target="_blank">Get a free key →</a>
+        </p>
+        <div class="input-with-toggle">
+          <input type="password" id="settings-apikey" placeholder="sk-or-v1-..." class="setting-input" />
+          <button class="toggle-visibility" onclick="app.toggleKeyVisibility()" title="Show/hide key">
+            <svg id="eye-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Ollama URL -->
+      <div class="setting-group">
+        <label class="setting-label">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          Ollama URL (Local Models)
+        </label>
+        <p class="setting-hint">
+          For running models locally with <a href="https://ollama.com" target="_blank">Ollama</a>. Unlimited usage, no API key needed.
+        </p>
+        <input type="url" id="settings-ollama" placeholder="http://localhost:11434" class="setting-input" />
+      </div>
+
+      <!-- Default Model -->
+      <div class="setting-group">
+        <label class="setting-label">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Default Model
+        </label>
+        <select id="settings-default-model" class="setting-select">
+          <!-- populated by app.js -->
+        </select>
+      </div>
+
+      <!-- System Prompt -->
+      <div class="setting-group">
+        <label class="setting-label">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          System Prompt
+        </label>
+        <textarea id="settings-system-prompt" class="setting-textarea" rows="4" placeholder="You are a helpful AI assistant..."></textarea>
+      </div>
+
+    </div><!-- /.modal-body -->
+
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="app.closeSettings()">Cancel</button>
+      <button class="btn-save" id="btn-save-settings" onclick="app.saveSettings()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Save Settings
+      </button>
+    </div>
+
+  </div><!-- /.modal -->
+</div><!-- /#settings-overlay -->
+
+<script src="/app.js"></script>
+</body>
+</html>
